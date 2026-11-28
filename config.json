@@ -87,28 +87,32 @@
       "source": "yahoo",
       "symbol": "^GSPC",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "us"
     },
     "ndx": {
       "ticker": "IXIC",
       "source": "yahoo",
       "symbol": "^IXIC",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "us"
     },
     "dji": {
       "ticker": "DJI",
       "source": "yahoo",
       "symbol": "^DJI",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "us"
     },
     "rut": {
       "ticker": "RUT",
       "source": "yahoo",
       "symbol": "^RUT",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "us"
     },
     "top": {
       "source": "top_mover",
@@ -130,7 +134,8 @@
         "WMT",
         "NFLX",
         "AMD"
-      ]
+      ],
+      "market": "us"
     },
     "btc": {
       "ticker": "BTC",
@@ -172,56 +177,64 @@
       "source": "yahoo",
       "symbol": "GC=F",
       "unit": "usd",
-      "decimals": 0
+      "decimals": 0,
+      "live": true
     },
     "oil": {
       "ticker": "WTI",
       "source": "yahoo",
       "symbol": "CL=F",
       "unit": "usd",
-      "decimals": 2
+      "decimals": 2,
+      "live": true
     },
     "dxy": {
       "ticker": "DXY",
       "source": "yahoo",
       "symbol": "DX-Y.NYB",
       "unit": "pts",
-      "decimals": 2
+      "decimals": 2,
+      "live": true
     },
     "eurusd": {
       "ticker": "EUR/USD",
       "source": "yahoo",
       "symbol": "EURUSD=X",
       "unit": "fx",
-      "decimals": 4
+      "decimals": 4,
+      "live": true
     },
     "n225": {
       "ticker": "N225",
       "source": "yahoo",
       "symbol": "^N225",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "tse"
     },
     "dax": {
       "ticker": "DAX",
       "source": "yahoo",
       "symbol": "^GDAXI",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "xetra"
     },
     "ta35": {
       "ticker": "TA-35",
       "source": "yahoo",
       "symbol": "TA35.TA",
       "unit": "pts",
-      "decimals": 0
+      "decimals": 0,
+      "market": "tase"
     },
     "usdils": {
       "ticker": "USD/ILS",
       "source": "yahoo",
       "symbol": "ILS=X",
       "unit": "ils",
-      "decimals": 3
+      "decimals": 3,
+      "live": true
     },
     "aramco": {
       "ticker": "2222",
@@ -229,7 +242,8 @@
       "symbol": "2222.SR",
       "unit": "sar",
       "decimals": 2,
-      "note": "Stand-in for TASI: Yahoo has no TASI history"
+      "note": "Stand-in for TASI: Yahoo has no TASI history",
+      "market": "tadawul"
     },
     "cib": {
       "ticker": "COMI",
@@ -237,7 +251,76 @@
       "symbol": "COMI.CA",
       "unit": "egp",
       "decimals": 2,
-      "note": "Stand-in for EGX30: Yahoo has no EGX30 history"
+      "note": "Stand-in for EGX30: Yahoo has no EGX30 history",
+      "market": "egx"
+    }
+  },
+  "markets": {
+    "us": {
+      "tz": "America/New_York",
+      "close": "16:00",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "xetra": {
+      "tz": "Europe/Berlin",
+      "close": "17:40",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "tse": {
+      "tz": "Asia/Tokyo",
+      "close": "15:30",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "tase": {
+      "tz": "Asia/Jerusalem",
+      "close": "17:30",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "tadawul": {
+      "tz": "Asia/Riyadh",
+      "close": "15:10",
+      "days": [
+        6,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "egx": {
+      "tz": "Africa/Cairo",
+      "close": "14:30",
+      "days": [
+        6,
+        0,
+        1,
+        2,
+        3
+      ]
     }
   }
 }

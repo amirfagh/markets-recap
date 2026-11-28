@@ -29,6 +29,8 @@ def change_label(loc: dict, a: dict) -> str:
         return loc["ui"]["today"]
     if a.get("always_live"):
         return loc["ui"]["live_label"]
+    if a.get("live"):  # gold/oil/FX: today's move so far, posted the same evening
+        return loc["ui"]["today"]
     d = _date.fromisoformat(a["as_of"][:10])
     return loc["ui"]["close_label"].format(d=d.day, month=loc["months_long"][d.month - 1])
 

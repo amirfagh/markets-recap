@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timezone
+from datetime import date as _date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 import yfinance as yf
@@ -31,12 +32,45 @@ def _from_closes(closes: list[float], as_of: str) -> dict:
     }
 
 
-def _yahoo(symbol: str) -> dict:
+def market_state(market: dict | None, now: datetime) -> tuple[bool, str | None]:
+    """(still_open_today, last session date that should be complete by now) for an exchange.
+
+    Used so an evening run never reports a half-finished trading day, and only flags a market
+    as stale when it missed a session it should have had (e.g. a holiday)."""
+    if not market:
+        return False, None
+    tz = ZoneInfo(market["tz"])
+    local = now.astimezone(tz)
+    hh, mm = (int(x) for x in market["close"].split(":"))
+    trading_day = local.weekday() in market["days"]
+    closed_today = trading_day and (local.hour, local.minute) >= (hh, mm)
+    still_open = trading_day and not closed_today
+    d = local.date() if closed_today else local.date() - timedelta(days=1)
+    while d.weekday() not in market["days"]:
+        d -= timedelta(days=1)
+    return still_open, d.isoformat()
+
+
+def _completed(series, market: dict | None, now: datetime):
+    """Drop today's partial bar while the market is still trading."""
+    still_open, _ = market_state(market, now)
+    if still_open and len(series):
+        today_local = now.astimezone(ZoneInfo(market["tz"])).date()
+        if series.index[-1].date() == today_local:
+            return series.iloc[:-1]
+    return series
+
+
+def _yahoo(symbol: str, market: dict | None = None, now: datetime | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
     hist = yf.Ticker(symbol).history(period="1mo", interval="1d", auto_adjust=False)
-    closes = [float(c) for c in hist["Close"].dropna().tolist()]
+    col = _completed(hist["Close"].dropna(), market, now)
+    closes = [float(c) for c in col.tolist()]
     if len(closes) < 2:
         raise RuntimeError(f"Yahoo returned no history for {symbol}")
-    return _from_closes(closes, hist["Close"].dropna().index[-1].isoformat())
+    row = _from_closes(closes, col.index[-1].isoformat())
+    row["expected_session"] = market_state(market, now)[1]
+    return row
 
 
 _CG = requests.Session()
@@ -75,13 +109,14 @@ def _coingecko(coin_id: str) -> dict:
     }
 
 
-def _top_mover(universe: list[str]) -> dict:
-    """Biggest absolute daily move among a list of mega caps."""
+def _top_mover(universe: list[str], market: dict | None = None) -> dict:
+    """Biggest absolute daily move among a list of mega caps (completed sessions only)."""
+    now = datetime.now(timezone.utc)
     df = yf.download(universe, period="1mo", interval="1d", progress=False, auto_adjust=False,
                      group_by="ticker", threads=True)
     best = None
     for s in universe:
-        col = df[s]["Close"].dropna()
+        col = _completed(df[s]["Close"].dropna(), market, now)
         if len(col) < 2:
             continue
         row = _from_closes([float(c) for c in col.tolist()], col.index[-1].isoformat())
@@ -90,15 +125,22 @@ def _top_mover(universe: list[str]) -> dict:
     if best is None:
         raise RuntimeError("no top-mover data")
     sym, row = best
-    return {**row, "symbol": sym, "ticker": sym, "top_mover": True}
+    return {**row, "symbol": sym, "ticker": sym, "top_mover": True,
+            "expected_session": market_state(market, now)[1]}
 
 
-def _fetch_asset(asset_id: str, spec: dict) -> dict:
+def _fetch_asset(asset_id: str, spec: dict, markets: dict) -> dict:
+    market = markets.get(spec.get("market", ""))
     if spec["source"] == "top_mover":
         print(f"[fetch] {asset_id}: top mover across {len(spec['universe'])} mega caps")
-        return _top_mover(spec["universe"])
+        return _top_mover(spec["universe"], market)
     print(f"[fetch] {asset_id} ({spec['source']}:{spec['symbol']})")
-    row = (_yahoo if spec["source"] == "yahoo" else _coingecko)(spec["symbol"])
+    if spec["source"] == "yahoo":
+        row = _yahoo(spec["symbol"], market)
+        if spec.get("live"):
+            row["live"] = True
+    else:
+        row = _coingecko(spec["symbol"])
     return {"symbol": spec["symbol"], "ticker": spec["ticker"], **row}
 
 
@@ -108,11 +150,15 @@ def get_asset(asset_id: str, cfg: dict, date: str, root: Path, refresh: bool, we
     if path.exists() and not refresh:
         row = json.loads(path.read_text())
     else:
-        row = _fetch_asset(asset_id, spec)
+        row = _fetch_asset(asset_id, spec, cfg.get("markets", {}))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(row, indent=2))
-    # "stale" = the market's last session is not today (e.g. Tadawul/EGX on a Friday).
-    stale = not row.get("always_live") and row["as_of"][:10] < date
+    # "stale" = the market missed a session it should have had by now (e.g. a holiday).
+    # Live/24h assets are never stale. Old cached rows without expected_session use the run date.
+    if row.get("always_live") or row.get("live"):
+        stale = False
+    else:
+        stale = row["as_of"][:10] < (row.get("expected_session") or date)
     out = {"id": asset_id, "unit": spec["unit"], "decimals": spec["decimals"], "source": spec["source"],
            "stale": stale, **row}
     if weekly:  # week-in-review: change vs ~one week ago; "last close" no longer applies
