@@ -4,14 +4,27 @@
 # day that is not already on this PC into:
 #   <Dest>\english\<date>\   <Dest>\arabic\<date>\   <Dest>\hebrew\<date>\
 # Existing day folders are never overwritten or deleted. Safe to run as often as you like.
+# The folder is found automatically on the real Desktop (OneDrive or not), as intsa30sec or insta30sec.
 # Requires Git for Windows (https://git-scm.com/download/win). The first run opens a browser
 # window to sign in to GitHub once; after that it is silent.
 
 param(
-    [string]$Dest = "C:\Users\Amir\Desktop\intsa30sec"
+    [string]$Dest = ""
 )
 
 $ErrorActionPreference = "Stop"
+
+# Find the real Desktop (it is often redirected to OneDrive) and the folder, whichever spelling exists.
+if (-not $Dest) {
+    $desktops = @([Environment]::GetFolderPath("Desktop"), "$env:USERPROFILE\OneDrive\Desktop",
+                  "$env:USERPROFILE\Desktop") | Where-Object { $_ } | Select-Object -Unique
+    foreach ($d in $desktops) {
+        foreach ($name in @("intsa30sec", "insta30sec")) {
+            if (-not $Dest -and (Test-Path (Join-Path $d $name))) { $Dest = Join-Path $d $name }
+        }
+    }
+    if (-not $Dest) { $Dest = Join-Path ([Environment]::GetFolderPath("Desktop")) "insta30sec" }
+}
 $Repo  = "https://github.com/amirfagh/markets-recap.git"
 $Cache = Join-Path $env:LOCALAPPDATA "markets30\videos"
 $Log   = Join-Path $env:LOCALAPPDATA "markets30\download.log"
@@ -51,7 +64,7 @@ try {
                 }
             }
         }
-    if ($new -eq 0) { Log "up to date (nothing new)" }
+    if ($new -eq 0) { Log "up to date (nothing new) - folder: $Dest" } else { Log "done - folder: $Dest" }
 }
 catch {
     Log "ERROR: $($_.Exception.Message)"
