@@ -1,0 +1,9 @@
+[he] Post in this order so the profile row reads DAY | MONTH | YEAR (right to left) — 30 בנובמבר 2026:
+
+1. שווקים גלובליים    cover=YEAR   1_macro.mp4  (33.9s)  cover: 1_macro_cover.png  caption: 1_macro_caption.txt
+2. קריפטו             cover=MONTH  2_crypto.mp4  (28.0s)  cover: 2_crypto_cover.png  caption: 2_crypto_caption.txt
+3. וול סטריט          cover=DAY    3_wallstreet.mp4  (33.1s)  cover: 3_wallstreet_cover.png  caption: 3_wallstreet_caption.txt
+
+The newest post appears first in the grid (top-left, or top-right in RTL app languages),
+so the last post (DAY) leads the row. Upload the _cover.png as the Reel cover.
+Never post anything else in between, or every later row shifts.
