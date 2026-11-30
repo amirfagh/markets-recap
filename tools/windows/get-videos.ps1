@@ -48,7 +48,7 @@ foreach ($lang in $Folders.Keys) {
     $target = Join-Path $Dest $Folders[$lang]
     New-Item -ItemType Directory -Force -Path $target | Out-Null
     # replace yesterday's files (only the types we deliver; anything else you keep there stays)
-    Get-ChildItem $target -File -Include *.mp4, *.png, *.txt -Recurse:$false -ErrorAction SilentlyContinue |
+    Get-ChildItem -Path $target -File -ErrorAction SilentlyContinue |
         Where-Object { $_.Extension -in ".mp4", ".png", ".txt" } | Remove-Item -Force
     Copy-Item (Join-Path $Sync "$lang\*") $target -Force
     Log "$lang -> $target ($((Get-ChildItem $target -File).Count) files)"
