@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-05",
+  "lang": "en",
+  "set": "crypto",
+  "fetched_at": "2026-12-05T16:46:46.302568+00:00",
+  "assets": [
+    {
+      "id": "btc",
+      "unit": "usd",
+      "decimals": 0,
+      "source": "coingecko",
+      "stale": false,
+      "symbol": "bitcoin",
+      "ticker": "BTC",
+      "price": 42896.0,
+      "change_pct": -27.70107385580828,
+      "spark": [
+        59551.72759038619,
+        59632.82396087672,
+        58890.48747885905,
+        52885.58287820275,
+        45365.091642428415,
+        42896.0
+      ],
+      "week_ago": 59331.44831840097,
+      "as_of": "2026-12-05T16:43:17+00:00",
+      "always_live": true,
+      "period": "week"
+    },
+    {
+      "id": "eth",
+      "unit": "usd",
+      "decimals": 0,
+      "source": "coingecko",
+      "stale": false,
+      "symbol": "ethereum",
+      "ticker": "ETH",
+      "price": 1291.25,
+      "change_pct": -21.55864583816387,
+      "spark": [
+        1663.6669361372897,
+        1661.8703326442437,
+        1645.4146799978778,
+        1614.4978136288696,
+        1412.1916180970609,
+        1291.25
+      ],
+      "week_ago": 1646.134253796741,
+      "as_of": "2026-12-05T16:43:26+00:00",
+      "always_live": true,
+      "period": "week"
+    },
+    {
+      "id": "sol",
+      "unit": "usd",
+      "decimals": 2,
+      "source": "coingecko",
+      "stale": false,
+      "symbol": "solana",
+      "ticker": "SOL",
+      "price": 54.93,
+      "change_pct": -22.039068753601477,
+      "spark": [
+        72.47616947817869,
+        72.41233049724302,
+        70.45647147376495,
+        68.79287123891247,
+        57.53910039670265,
+        54.93
+      ],
+      "week_ago": 70.45836821316516,
+      "as_of": "2026-12-05T16:44:22+00:00",
+      "always_live": true,
+      "period": "week"
+    },
+    {
+      "id": "xrp",
+      "unit": "usd",
+      "decimals": 4,
+      "source": "coingecko",
+      "stale": false,
+      "symbol": "ripple",
+      "ticker": "XRP",
+      "price": 0.717118,
+      "change_pct": -23.636690327499,
+      "spark": [
+        0.9421606272360536,
+        0.9465199367644603,
+        0.9261364483057134,
+        0.8505734930864272,
+        0.7344019729089742,
+        0.717118
+      ],
+      "week_ago": 0.939087112744983,
+      "as_of": "2026-12-05T16:44:22+00:00",
+      "always_live": true,
+      "period": "week"
+    },
+    {
+      "id": "bnb",
+      "unit": "usd",
+      "decimals": 0,
+      "source": "coingecko",
+      "stale": false,
+      "symbol": "binancecoin",
+      "ticker": "BNB",
+      "price": 417.15,
+      "change_pct": -24.39587660312348,
+      "spark": [
+        554.175096746876,
+        565.3741210880482,
+        558.4594647357782,
+        519.4200836871511,
+        429.5763796403267,
+        417.15
+      ],
+      "week_ago": 551.7556202724704,
+      "as_of": "2026-12-05T16:46:38+00:00",
+      "always_live": true,
+      "period": "week"
+    }
+  ]
+}
