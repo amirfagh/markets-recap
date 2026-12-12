@@ -34,8 +34,9 @@ async def _synth(text: str, voice: str, rate: str, out: Path) -> list[dict]:
     return words
 
 
-def _synth_retry(text: str, voice: str, rate: str, out: Path, attempts: int = 4) -> list[dict]:
-    """edge-tts is a free websocket service; retry dropped connections with backoff."""
+def _synth_retry(text: str, voice: str, rate: str, out: Path, attempts: int = 8) -> list[dict]:
+    """edge-tts is a free websocket service that sometimes returns no audio for a while
+    (seen for Hebrew); retry with growing waits (~2.5 min worst case per line)."""
     for i in range(attempts):
         try:
             words = asyncio.run(_synth(text, voice, rate, out))
@@ -45,7 +46,7 @@ def _synth_retry(text: str, voice: str, rate: str, out: Path, attempts: int = 4)
         except Exception as e:  # noqa: BLE001
             if i == attempts - 1:
                 raise
-            wait = 2 * (i + 1)
+            wait = min(30, 3 * 2 ** i)
             print(f"[tts] retry {i + 1}/{attempts - 1} in {wait}s ({type(e).__name__}: {e})")
             time.sleep(wait)
     raise RuntimeError("unreachable")
