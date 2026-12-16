@@ -129,6 +129,26 @@ def _top_mover(universe: list[str], market: dict | None = None) -> dict:
             "expected_session": market_state(market, now)[1]}
 
 
+def _yahoo_crypto(symbol: str) -> dict:
+    """Fallback when CoinGecko rate-limits: same coin from Yahoo (e.g. SOL-USD), with the change
+    measured over the last 24 hours (hourly bars) so it matches CoinGecko's 24h figure."""
+    hourly = yf.Ticker(symbol).history(period="3d", interval="1h")["Close"].dropna()
+    daily = yf.Ticker(symbol).history(period="1mo", interval="1d")["Close"].dropna()
+    if len(hourly) < 25 or len(daily) < 8:
+        raise RuntimeError(f"Yahoo returned too little crypto history for {symbol}")
+    price, ref = float(hourly.iloc[-1]), float(hourly.iloc[-25])
+    closes = [float(c) for c in daily.tolist()]
+    return {
+        "price": price,
+        "change_pct": (price / ref - 1) * 100,
+        "spark": (closes[:-1] + [price])[-SPARK_POINTS:],
+        "week_ago": closes[-8],
+        "as_of": hourly.index[-1].isoformat(),
+        "always_live": True,
+        "fallback": f"yahoo:{symbol}",
+    }
+
+
 def _fetch_asset(asset_id: str, spec: dict, markets: dict) -> dict:
     market = markets.get(spec.get("market", ""))
     if spec["source"] == "top_mover":
@@ -140,7 +160,13 @@ def _fetch_asset(asset_id: str, spec: dict, markets: dict) -> dict:
         if spec.get("live"):
             row["live"] = True
     else:
-        row = _coingecko(spec["symbol"])
+        try:
+            row = _coingecko(spec["symbol"])
+        except Exception as e:  # noqa: BLE001  (429s that outlast the retries)
+            if not spec.get("yahoo_fallback"):
+                raise
+            print(f"[fetch] {asset_id}: CoinGecko failed ({type(e).__name__}); using Yahoo {spec['yahoo_fallback']}")
+            row = _yahoo_crypto(spec["yahoo_fallback"])
     return {"symbol": spec["symbol"], "ticker": spec["ticker"], **row}
 
 

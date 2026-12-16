@@ -142,35 +142,40 @@
       "source": "coingecko",
       "symbol": "bitcoin",
       "unit": "usd",
-      "decimals": 0
+      "decimals": 0,
+      "yahoo_fallback": "BTC-USD"
     },
     "eth": {
       "ticker": "ETH",
       "source": "coingecko",
       "symbol": "ethereum",
       "unit": "usd",
-      "decimals": 0
+      "decimals": 0,
+      "yahoo_fallback": "ETH-USD"
     },
     "sol": {
       "ticker": "SOL",
       "source": "coingecko",
       "symbol": "solana",
       "unit": "usd",
-      "decimals": 2
+      "decimals": 2,
+      "yahoo_fallback": "SOL-USD"
     },
     "xrp": {
       "ticker": "XRP",
       "source": "coingecko",
       "symbol": "ripple",
       "unit": "usd",
-      "decimals": 4
+      "decimals": 4,
+      "yahoo_fallback": "XRP-USD"
     },
     "bnb": {
       "ticker": "BNB",
       "source": "coingecko",
       "symbol": "binancecoin",
       "unit": "usd",
-      "decimals": 0
+      "decimals": 0,
+      "yahoo_fallback": "BNB-USD"
     },
     "gold": {
       "ticker": "XAU",
