@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-19",
+  "lang": "he",
+  "set": "macro",
+  "fetched_at": "2026-12-19T16:53:16.344859+00:00",
+  "assets": [
+    {
+      "id": "ta35",
+      "unit": "pts",
+      "decimals": 0,
+      "source": "yahoo",
+      "stale": false,
+      "symbol": "TA35.TA",
+      "ticker": "TA-35",
+      "price": 4259.4501953125,
+      "prev_close": 4255.3701171875,
+      "change_pct": 2.652439393919792,
+      "spark": [
+        4149.39013671875,
+        4229.2998046875,
+        4201.22998046875,
+        4219.41015625,
+        4255.3701171875,
+        4259.4501953125
+      ],
+      "week_ago": 4149.39013671875,
+      "as_of": "2026-12-18T00:00:00+02:00",
+      "expected_session": "2026-12-18",
+      "period": "week"
+    },
+    {
+      "id": "usdils",
+      "unit": "ils",
+      "decimals": 3,
+      "source": "yahoo",
+      "stale": false,
+      "symbol": "ILS=X",
+      "ticker": "USD/ILS",
+      "price": 3.3176000118255615,
+      "prev_close": 3.331660032272339,
+      "change_pct": -0.12102455059200823,
+      "spark": [
+        3.321619987487793,
+        3.3341000080108643,
+        3.385010004043579,
+        3.3890199661254883,
+        3.331660032272339,
+        3.3176000118255615
+      ],
+      "week_ago": 3.321619987487793,
+      "as_of": "2026-12-19T00:00:00+00:00",
+      "expected_session": null,
+      "live": true,
+      "period": "week"
+    },
+    {
+      "id": "gold",
+      "unit": "usd",
+      "decimals": 0,
+      "source": "yahoo",
+      "stale": false,
+      "symbol": "GC=F",
+      "ticker": "XAU",
+      "price": 3677.89990234375,
+      "prev_close": 3734.60009765625,
+      "change_pct": -1.757620794570569,
+      "spark": [
+        3743.699951171875,
+        3689.60009765625,
+        3738.10009765625,
+        3638.800048828125,
+        3734.60009765625,
+        3677.89990234375
+      ],
+      "week_ago": 3743.699951171875,
+      "as_of": "2026-12-18T00:00:00-05:00",
+      "expected_session": null,
+      "live": true,
+      "period": "week"
+    },
+    {
+      "id": "oil",
+      "unit": "usd",
+      "decimals": 2,
+      "source": "yahoo",
+      "stale": false,
+      "symbol": "CL=F",
+      "ticker": "WTI",
+      "price": 81.25,
+      "prev_close": 81.51000213623047,
+      "change_pct": 5.2461181500733645,
+      "spark": [
+        77.19999694824219,
+        77.5199966430664,
+        76.08000183105469,
+        78.33999633789062,
+        81.51000213623047,
+        81.25
+      ],
+      "week_ago": 77.19999694824219,
+      "as_of": "2026-12-18T00:00:00-05:00",
+      "expected_session": null,
+      "live": true,
+      "period": "week"
+    },
+    {
+      "id": "dxy",
+      "unit": "pts",
+      "decimals": 2,
+      "source": "yahoo",
+      "stale": false,
+      "symbol": "DX-Y.NYB",
+      "ticker": "DXY",
+      "price": 106.29000091552734,
+      "prev_close": 106.05000305175781,
+      "change_pct": 0.7392652483219297,
+      "spark": [
+        105.51000213623047,
+        105.91999816894531,
+        105.72000122070312,
+        106.62000274658203,
+        106.05000305175781,
+        106.29000091552734
+      ],
+      "week_ago": 105.51000213623047,
+      "as_of": "2026-12-18T00:00:00-05:00",
+      "expected_session": null,
+      "live": true,
+      "period": "week"
+    }
+  ]
+}
