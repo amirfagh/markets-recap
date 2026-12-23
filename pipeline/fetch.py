@@ -61,10 +61,37 @@ def _completed(series, market: dict | None, now: datetime):
     return series
 
 
+def _fill_gap(series, market: dict | None, now: datetime, hourly):
+    """Yahoo sometimes drops a whole daily bar (e.g. Dec 22 2026 for US indices) while hourly bars
+    for that session exist. Rebuild each missing completed session from its last hourly close.
+    `hourly` is a callable returning the hourly Close series (only called when a gap exists)."""
+    import pandas as pd
+    _, expected = market_state(market, now)
+    if not expected or not len(series) or series.index[-1].date().isoformat() >= expected:
+        return series
+    h = hourly()
+    if h is None or not len(h):
+        return series
+    h = h.dropna()
+    tz = ZoneInfo(market["tz"])
+    last = series.index[-1].date()
+    add = {}
+    for ts, val in h.items():
+        d = ts.astimezone(tz).date()
+        if last < d and d.isoformat() <= expected and d.weekday() in market["days"]:
+            add[d] = float(val)  # keeps the day's last hourly close
+    if not add:
+        return series
+    idx = [pd.Timestamp(d.isoformat()).tz_localize(series.index.tz) for d in sorted(add)]
+    print(f"[fetch] filled missing daily bar(s) {', '.join(str(d) for d in sorted(add))} from hourly data")
+    return pd.concat([series, pd.Series([add[d] for d in sorted(add)], index=idx)])
+
+
 def _yahoo(symbol: str, market: dict | None = None, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     hist = yf.Ticker(symbol).history(period="1mo", interval="1d", auto_adjust=False)
     col = _completed(hist["Close"].dropna(), market, now)
+    col = _fill_gap(col, market, now, lambda: yf.Ticker(symbol).history(period="1mo", interval="1h")["Close"])
     closes = [float(c) for c in col.tolist()]
     if len(closes) < 2:
         raise RuntimeError(f"Yahoo returned no history for {symbol}")
@@ -115,8 +142,17 @@ def _top_mover(universe: list[str], market: dict | None = None) -> dict:
     df = yf.download(universe, period="1mo", interval="1d", progress=False, auto_adjust=False,
                      group_by="ticker", threads=True)
     best = None
+    hourly_df = {}
+
+    def _hourly(sym):
+        if "df" not in hourly_df:
+            hourly_df["df"] = yf.download(universe, period="1mo", interval="1h", progress=False,
+                                          auto_adjust=False, group_by="ticker", threads=True)
+        return hourly_df["df"][sym]["Close"]
+
     for s in universe:
         col = _completed(df[s]["Close"].dropna(), market, now)
+        col = _fill_gap(col, market, now, lambda s=s: _hourly(s))
         if len(col) < 2:
             continue
         row = _from_closes([float(c) for c in col.tolist()], col.index[-1].isoformat())
