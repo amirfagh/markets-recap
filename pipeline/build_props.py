@@ -22,15 +22,16 @@ def _fix_caption(loc: dict, text: str) -> str:
     return text
 
 
-def change_label(loc: dict, a: dict) -> str:
+def change_label(loc: dict, a: dict, run_date: str | None = None) -> str:
     """Label next to the % change: the session's closing date (videos are posted the next morning),
     "24h" for crypto, or the week label in week-in-review mode."""
     if a.get("period") == "week":
         return loc["ui"]["today"]
     if a.get("always_live"):
         return loc["ui"]["live_label"]
-    if a.get("live"):  # gold/oil/FX: today's move so far, posted the same evening
-        return loc["ui"]["today"]
+    if a.get("live") and not (run_date and a["as_of"][:10] < run_date):
+        return loc["ui"]["today"]  # gold/oil/FX: today's move so far, posted the same evening
+    # (a live asset whose market was shut today, e.g. Christmas, falls through to its closing date)
     d = _date.fromisoformat(a["as_of"][:10])
     return loc["ui"]["close_label"].format(d=d.day, month=loc["months_long"][d.month - 1])
 
@@ -68,7 +69,7 @@ def build_props(cfg: dict, lang: str, set_id: str, data: dict, script: dict, tts
         "assets": [{"id": a["id"], "name": display_name(loc, a), "ticker": a["ticker"], "unit": a["unit"],
                     "decimals": a["decimals"], "price": a["price"], "change_pct": a["change_pct"],
                     "spark": a["spark"], "topMover": bool(a.get("top_mover")), "stale": bool(a.get("stale")),
-                    "changeLabel": change_label(loc, a)}
+                    "changeLabel": change_label(loc, a, data.get("date"))}
                    for a in data["assets"]],
         "hookShowsPrice": bool(script.get("mover_in_hook_only")),
         "segments": [{**{k: s[k] for k in ("id", "scene", "start", "duration")},
