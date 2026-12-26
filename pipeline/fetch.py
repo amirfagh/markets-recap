@@ -87,6 +87,17 @@ def _fill_gap(series, market: dict | None, now: datetime, hourly):
     return pd.concat([series, pd.Series([add[d] for d in sorted(add)], index=idx)])
 
 
+def _week_ref(col, market: dict | None):
+    """Last close before the current trading week began (week starts Sunday for Sun-Thu markets,
+    Monday otherwise), so week-in-review is "this week" even with holidays or missing bars."""
+    days = market["days"] if market else [0, 1, 2, 3, 4]
+    start_wd = 6 if 6 in days else 0
+    last = col.index[-1].date()
+    week_start = last - timedelta(days=(last.weekday() - start_wd) % 7)
+    prior = col[[i.date() < week_start for i in col.index]]
+    return float(prior.iloc[-1]) if len(prior) else None
+
+
 def _yahoo(symbol: str, market: dict | None = None, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     hist = yf.Ticker(symbol).history(period="1mo", interval="1d", auto_adjust=False)
@@ -96,6 +107,7 @@ def _yahoo(symbol: str, market: dict | None = None, now: datetime | None = None)
     if len(closes) < 2:
         raise RuntimeError(f"Yahoo returned no history for {symbol}")
     row = _from_closes(closes, col.index[-1].isoformat())
+    row["week_ago"] = _week_ref(col, market) or row["week_ago"]
     row["expected_session"] = market_state(market, now)[1]
     return row
 
