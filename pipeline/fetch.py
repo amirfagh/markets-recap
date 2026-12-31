@@ -101,6 +101,11 @@ def _week_ref(col, market: dict | None):
 def _yahoo(symbol: str, market: dict | None = None, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     hist = yf.Ticker(symbol).history(period="1mo", interval="1d", auto_adjust=False)
+    # Yahoo sometimes serves a placeholder bar (High/Low 0, no intraday data), e.g. CL=F on
+    # Dec 31 2026 with a bogus +6% close. Never trust a bar without a real trading range.
+    if len(hist) and (hist["High"].iloc[-1] <= 0 or hist["Low"].iloc[-1] <= 0):
+        print(f"[fetch] {symbol}: ignoring placeholder bar {hist.index[-1].date()} (no high/low)")
+        hist = hist.iloc[:-1]
     col = _completed(hist["Close"].dropna(), market, now)
     col = _fill_gap(col, market, now, lambda: yf.Ticker(symbol).history(period="1mo", interval="1h")["Close"])
     closes = [float(c) for c in col.tolist()]
